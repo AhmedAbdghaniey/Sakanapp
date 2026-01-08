@@ -1,0 +1,69 @@
+﻿// GET: Properties/Create
+public IActionResult Create()
+{
+    // هنا بنجيب اليوزرز اللي نوعهم "Owner" بس عشان نعرضهم في القائمة
+    var owners = _context.Users.Where(u => u.UserType == "Owner").Select(u => new {
+        UserID = u.UserID,
+        FullName = u.FullName + " (" + u.Email + ")"
+    }).ToList();
+
+    ViewData["OwnerID"] = new SelectList(owners, "UserID", "FullName");
+    return View();
+}
+
+// POST: Properties/Create
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult>
+    Create([Bind("PropertyID,OwnerID,Title,Description,City,Address,BuildingNumber,FloorNumber,PropertyType,GenderAllowed,CancellationPolicy,BasePrice")] Properties properties, IFormFile propertyImage)
+    {
+    if (ModelState.IsValid)
+    {
+    // 1. حفظ بيانات العقار الأساسية
+    properties.CreatedAt = DateTime.Now;
+    properties.IsVerified = false; // افتراضياً غير موثق لحد ما الأدمن يوافق
+    properties.IsDeleted = false;
+
+    _context.Add(properties);
+    await _context.SaveChangesAsync(); // هنا العقار خد ID خلاص
+
+    // 2. كود رفع الصورة (لو المستخدم اختار صورة)
+    if (propertyImage != null && propertyImage.Length > 0)
+    {
+    // نحدد مكان الحفظ
+    var fileName = Guid.NewGuid().ToString() + Path.GetExtension(propertyImage.FileName);
+    var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot\\uploads\\properties");
+
+    // نتأكد إن الفولدر موجود
+    if (!Directory.Exists(uploadPath))
+    {
+    Directory.CreateDirectory(uploadPath);
+    }
+
+    // نحفظ الملف فعلياً على السيرفر
+    var filePath = Path.Combine(uploadPath, fileName);
+    using (var stream = new FileStream(filePath, FileMode.Create))
+    {
+    await propertyImage.CopyToAsync(stream);
+    }
+
+    // 3. تسجيل الصورة في جدول PropertyMedia
+    var media = new PropertyMedia
+    {
+    PropertyID = properties.PropertyID, // نربطها بالعقار الجديد
+    MediaType = "Image",
+    MediaURL = "/uploads/properties/" + fileName,
+    SetOrder = 1
+    };
+    _context.PropertyMedia.Add(media);
+    await _context.SaveChangesAsync();
+    }
+
+    return RedirectToAction(nameof(Index));
+    }
+
+    // لو حصل خطأ نرجع القائمة تاني
+    var owners = _context.Users.Where(u => u.UserType == "Owner").ToList();
+    ViewData["OwnerID"] = new SelectList(owners, "UserID", "FullName", properties.OwnerID);
+    return View(properties);
+    }

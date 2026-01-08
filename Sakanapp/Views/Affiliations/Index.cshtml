@@ -1,0 +1,59 @@
+﻿@model IEnumerable<Sakanapp.Models.Affiliation>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.OrganizationName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.FacultyDepartment)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IdCardImageUrl)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Status)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.User)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.OrganizationName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.FacultyDepartment)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IdCardImageUrl)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Status)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.User.UserId)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.AffiliationId">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.AffiliationId">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.AffiliationId">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

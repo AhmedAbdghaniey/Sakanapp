@@ -1,0 +1,25 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace Sakanapp.Models;
+
+public partial class TbReport
+{
+    public int ReportId { get; set; }
+
+    public int? ReporterId { get; set; }
+
+    public int? TargetId { get; set; }
+
+    public string? TargetType { get; set; }
+
+    public string? Reason { get; set; }
+
+    public string? Description { get; set; }
+
+    public string? Status { get; set; }
+
+    public DateTime? CreatedAt { get; set; }
+
+    public virtual User? Reporter { get; set; }
+}
